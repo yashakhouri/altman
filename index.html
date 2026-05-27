@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altman Building - Property Intelligence Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #333;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #f5f7fa;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .header .address {
+            margin-top: 15px;
+            font-size: 1.1em;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .stat-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .highlight-box h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .highlight-box p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .demographic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .demo-stat {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .demo-stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        .demo-stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .progress-bar-container {
+            margin: 15px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+            transition: width 1s ease;
+        }
+
+        .wide-card {
+            grid-column: 1 / -1;
+        }
+
+        .info-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin: 5px;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .demographic-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .contact-item-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+            color: #667eea;
+        }
+
+        .historical-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏢 THE ALTMAN BUILDING</h1>
+            <p>Property Intelligence Dashboard</p>
+            <div class="address">📍 135 West 18th Street, Chelsea, Manhattan, NY 10011</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Key Metrics Highlight -->
+            <div class="highlight-box">
+                <h2>$30,753,000</h2>
+                <p>Tax Assessor's Market Value</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="openTab(event, 'overview')">Overview</button>
+                    <button class="tab-button" onclick="openTab(event, 'financial')">Financial</button>
+                    <button class="tab-button" onclick="openTab(event, 'demographics')">Demographics</button>
+                    <button class="tab-button" onclick="openTab(event, 'location')">Location & Zoning</button>
+                    <button class="tab-button" onclick="openTab(event, 'contact')">Contact</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <div class="grid-container">
+                        <!-- Property Details -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">🏛️</div>
+                                <div class="card-title">Property Details</div>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Property Type</span>
+                                <span class="stat-value">Office/Commercial</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Total Square Footage</span>
+                                <span class="stat-value">52,500 sq ft</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Year Built</span>
+                                <span class="stat-value">1896</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Stories</span>
+                                <span class="stat-value">6 stories</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Units</span>
+                                <span class="stat-value">3 units</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Current Use</span>
+                                <span class="stat-value">Event Venue</span>
+                            </div>
+                        </div>
+
+                        <!-- Building Features -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">✨</div>
+                                <div class="card-title">Building Features</div>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Event Space</span>
+                                <span class="stat-value">14,000 sq ft</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Main Floor</span>
+                                <span class="stat-value">Column-free</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Flooring</span>
+                                <span class="stat-value">Custom Hardwood</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Ceilings</span>
+                                <span class="stat-value">Vaulted Exposed Brick</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Windows</span>
+                                <span class="stat-value">Expansive Arch Windows</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Entrance</span>
+                                <span class="stat-value">Original Mahogany Doors</span>
+                            </div>
+                        </div>
+
+                        <!-- Historical Context -->
+                        <div class="card wide-card">
+                            <div class="card-header">
+                                <div class="card-icon">📜</div>
+                                <div class="card-title">Historical Context</div>
+                            </div>
+                            <div class="historical-note">
+                                <strong>Historic Landmark:</strong> Established in 1896 as the carriage house for the famed B. Altman and Company department store. The original department store was housed on the corner of 18th and Sixth Avenue from 1876-1906. This building represents a significant piece of Chelsea's commercial history.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Tab -->
+                <div id="financial" class="tab-content">
+                    <div class="grid-container">
+                        <!-- Valuation -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">💰</div>
+                                <div class="card-title">Valuation</div>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Market Value</span>
+                                <span class="stat-value">$30,753,000</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Price per Sq Ft</span>
+                                <span class="stat-value">$586</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Classification</span>
+                                <span class="stat-value">Commercial Office</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Tax Records</span>
+                                <span class="stat-value">Available from 1990</span>
+                            </div>
+                        </div>
+
+                        <!-- Market Insights -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">📊</div>
+                                <div class="card-title">Market Position</div>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Neighborhood</span>
+                                <span class="stat-value">Chelsea</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Market Tier</span>
+                                <span class="stat-value">Upper-Middle Class</span>
+                            </div>
